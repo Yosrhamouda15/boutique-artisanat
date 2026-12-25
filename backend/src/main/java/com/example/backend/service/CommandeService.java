@@ -3,6 +3,7 @@ package com.example.backend.service;
 import com.example.backend.entity.*;
 import com.example.backend.repository.CommandeRepository;
 import com.example.backend.repository.LignePanierRepository;
+import com.example.backend.repository.LivraisonRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -15,11 +16,14 @@ public class CommandeService {
     private final CommandeRepository repo;
     private final LignePanierRepository panier;
     private final ClientService clients;
+    private final LivraisonRepository livraisons;
 
-    public CommandeService(CommandeRepository repo, LignePanierRepository panier, ClientService clients) {
+    public CommandeService(CommandeRepository repo, LignePanierRepository panier, ClientService clients,
+                           LivraisonRepository livraisons) {
         this.repo = repo;
         this.panier = panier;
         this.clients = clients;
+        this.livraisons = livraisons;
     }
 
     public List<Commande> findAll() { return repo.findAll(); }
@@ -89,6 +93,7 @@ public class CommandeService {
         if (c.getStatut() != StatutCommande.ANNULEE && c.getStatut() != StatutCommande.LIVREE) {
             remettreEnStock(c);
         }
+        livraisons.findByCommandeId(id).ifPresent(livraisons::delete);
         repo.delete(c);
     }
 
