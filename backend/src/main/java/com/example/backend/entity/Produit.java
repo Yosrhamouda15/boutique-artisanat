@@ -23,7 +23,7 @@ public class Produit {
     @NotNull @ManyToOne
     private Artisan artisan;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String imageUrl;
 
     public Long getId() { return id; }
