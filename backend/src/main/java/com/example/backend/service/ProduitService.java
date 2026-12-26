@@ -1,10 +1,13 @@
 package com.example.backend.service;
 
 import com.example.backend.entity.Produit;
+import com.example.backend.repository.AvisRepository;
+import com.example.backend.repository.LignePanierRepository;
 import com.example.backend.repository.ProduitRepository;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -12,11 +15,15 @@ public class ProduitService {
     private final ProduitRepository repo;
     private final CategorieService categories;
     private final ArtisanService artisans;
+    private final AvisRepository avisRepo;
+    private final LignePanierRepository lignePanierRepo;
 
-    public ProduitService(ProduitRepository repo, CategorieService categories, ArtisanService artisans) {
+    public ProduitService(ProduitRepository repo, CategorieService categories, ArtisanService artisans, AvisRepository avisRepo, LignePanierRepository lignePanierRepo) {
         this.repo = repo;
         this.categories = categories;
         this.artisans = artisans;
+        this.avisRepo = avisRepo;
+        this.lignePanierRepo = lignePanierRepo;
     }
 
     public List<Produit> findAll() { return repo.findAll(); }
@@ -46,7 +53,22 @@ public class ProduitService {
         return repo.save(p);
     }
 
-    public void delete(Long id) { repo.delete(findById(id)); }
+    @Transactional
+    public void delete(Long id) {
+        Produit p = findById(id);
+        if (!avisRepo.findByProduitId(id).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Cet article est utilisé par un ou plusieurs avis. Supprimez les avis avant l’article.");
+        }
+        lignePanierRepo.findAll().stream()
+            .filter(l -> l.getProduit().getId().equals(id))
+            .findFirst()
+            .ifPresent(l -> {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cet article est encore présent dans un panier. Retirez-le du panier avant de supprimer l’article.");
+            });
+        repo.delete(p);
+    }
 
     private void verifierReferences(Produit p) {
         if (p.getCategorie() == null || p.getCategorie().getId() == null) {

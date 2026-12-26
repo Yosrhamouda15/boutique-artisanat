@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.entity.Client;
 import com.example.backend.repository.ClientRepository;
+import com.example.backend.repository.CommandeRepository;
 import com.example.backend.repository.LignePanierRepository;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -13,10 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class ClientService {
     private final ClientRepository repo;
     private final LignePanierRepository lignes;
+    private final CommandeRepository commandes;
 
-    public ClientService(ClientRepository repo, LignePanierRepository lignes) {
+    public ClientService(ClientRepository repo, LignePanierRepository lignes, CommandeRepository commandes) {
         this.repo = repo;
         this.lignes = lignes;
+        this.commandes = commandes;
     }
 
     public List<Client> findAll() { return repo.findAll(); }
@@ -40,6 +43,10 @@ public class ClientService {
     @Transactional
     public void delete(Long id) {
         Client c = findById(id);
+        if (!commandes.findByClientId(id).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Ce client possède des commandes. Supprimez les commandes avant le client.");
+        }
         lignes.deleteAll(lignes.findByClientId(id));
         repo.delete(c);
     }

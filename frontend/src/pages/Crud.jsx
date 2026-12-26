@@ -65,7 +65,10 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
       notify(editId ? `${title} modifié(e) avec succès` : `${title} ajouté(e) avec succès`)
       reset()
       reload()
-    } catch (err) { setError(err.message) }
+    } catch (err) {
+      setError(err.message)
+      notify(err.message, true)
+    }
   }
 
   async function remove(id) {
@@ -74,7 +77,10 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
       await api(`${url}/${id}`, 'DELETE')
       setError('')
       reload()
-    } catch (err) { setError(err.message) }
+    } catch (err) {
+      setError(err.message)
+      notify(err.message, true)
+    }
   }
 
   function edit(item) {
