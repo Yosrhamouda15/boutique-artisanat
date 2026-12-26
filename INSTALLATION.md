@@ -75,6 +75,16 @@ Ou depuis PowerShell avec XAMPP :
 Get-Content database\artisanat.sql -Raw | & 'C:\xampp\mysql\bin\mysql.exe' -h 127.0.0.1 -P 3306 -u root artisanat
 ```
 
+### Taille maximale des images
+
+Dans `C:\xampp\mysql\bin\my.ini`, sous `[mysqld]`, ajouter ou modifier :
+
+```ini
+max_allowed_packet=64M
+```
+
+Puis redémarrer MySQL depuis XAMPP.
+
 ## 4. Démarrer le backend
 
 Ouvrir un premier terminal PowerShell :

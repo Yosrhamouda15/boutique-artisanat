@@ -125,8 +125,8 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
                     setError('Veuillez sélectionner une image valide.')
                     return
                   }
-                  if (file.size > 1024 * 1024) {
-                    setError('La taille de l’image ne doit pas dépasser 1 Mo.')
+                  if (file.size > 2 * 1024 * 1024) {
+                    setError('La taille de l’image ne doit pas dépasser 2 Mo.')
                     return
                   }
                   setError('')
