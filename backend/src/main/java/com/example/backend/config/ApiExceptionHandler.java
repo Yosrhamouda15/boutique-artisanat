@@ -13,7 +13,7 @@ public class ApiExceptionHandler {
     public ResponseEntity<Map<String, String>> integrite(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
             "message",
-            "L’opération est impossible : cet élément est lié à une autre donnée ou une image est trop volumineuse."
+            "L’opération viole une relation ou une contrainte de la base de données. Vérifiez la catégorie, l’artisan et les données liées."
         ));
     }
 }
