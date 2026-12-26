@@ -52,6 +52,29 @@ spring.datasource.password=
 server.port=8081
 ```
 
+### Importer la base de données
+
+Le fichier SQL est disponible dans :
+
+`database/artisanat.sql`
+
+Depuis phpMyAdmin :
+
+1. Ouvrir `http://localhost/phpmyadmin`.
+2. Cliquer sur **Nouvelle base de données**.
+3. Nommer la base `artisanat`.
+4. Sélectionner la base créée.
+5. Cliquer sur **Importer**.
+6. Sélectionner `database/artisanat.sql`.
+7. Cliquer sur **Importer**.
+
+Ou depuis PowerShell avec XAMPP :
+
+```powershell
+& 'C:\xampp\mysql\bin\mysql.exe' -h 127.0.0.1 -P 3306 -u root -e "CREATE DATABASE IF NOT EXISTS artisanat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+Get-Content database\artisanat.sql -Raw | & 'C:\xampp\mysql\bin\mysql.exe' -h 127.0.0.1 -P 3306 -u root artisanat
+```
+
 ## 4. Démarrer le backend
 
 Ouvrir un premier terminal PowerShell :
