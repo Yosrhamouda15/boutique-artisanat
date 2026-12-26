@@ -16,34 +16,45 @@ export default function Tableau({ colonnes, lignes, actions }) {
     .sort((a, b) => tri.sens * comparer(colonnes[tri.i].valeur(a), colonnes[tri.i].valeur(b)))
 
   return (
-    <>
-      <div className="outils">
-        <input type="search" placeholder="Rechercher…" aria-label="Rechercher" value={recherche}
-          onChange={(e) => setRecherche(e.target.value)} />
-        <span>{visibles.length} résultat(s)</span>
+    <section className="tableau-carte">
+      <div className="outils tableau-outils">
+        <label className="recherche-table">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" placeholder="Rechercher…" aria-label="Rechercher" value={recherche}
+            onChange={(e) => setRecherche(e.target.value)} />
+        </label>
+        <span className="compteur-resultats"><b>{visibles.length}</b> résultat(s)</span>
       </div>
-      <table>
-        <thead>
-          <tr>
-            {colonnes.map((c, i) => (
-              <th key={c.titre} aria-sort={tri.i === i ? (tri.sens === 1 ? 'ascending' : 'descending') : 'none'}>
-                <button type="button" className="entete" onClick={() => setTri({ i, sens: tri.i === i ? -tri.sens : 1 })}>
-                  {c.titre} {tri.i === i ? (tri.sens === 1 ? '▲' : '▼') : '↕'}
-                </button>
-              </th>
-            ))}
-            {actions && <th>Actions</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {visibles.map((l) => (
-            <tr key={l.id}>
-              {colonnes.map((c) => <td key={c.titre}>{c.affiche ? c.affiche(l) : c.valeur(l)}</td>)}
-              {actions && <td>{actions(l)}</td>}
+      <div className="tableau-scroll">
+        <table>
+          <thead>
+            <tr>
+              {colonnes.map((c, i) => (
+                <th key={c.titre} aria-sort={tri.i === i ? (tri.sens === 1 ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" className="entete" onClick={() => setTri({ i, sens: tri.i === i ? -tri.sens : 1 })}>
+                    <span>{c.titre}</span>
+                    <span className="fleche-tri">{tri.i === i ? (tri.sens === 1 ? '▲' : '▼') : '↕'}</span>
+                  </button>
+                </th>
+              ))}
+              {actions && <th className="colonne-actions">Actions</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
+          </thead>
+          <tbody>
+            {visibles.map((l) => (
+              <tr key={l.id}>
+                {colonnes.map((c) => <td key={c.titre}>{c.affiche ? c.affiche(l) : c.valeur(l)}</td>)}
+                {actions && <td className="actions-table">{actions(l)}</td>}
+              </tr>
+            ))}
+            {visibles.length === 0 && (
+              <tr>
+                <td className="aucun-resultat" colSpan={colonnes.length + (actions ? 1 : 0)}>Aucun résultat trouvé</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }

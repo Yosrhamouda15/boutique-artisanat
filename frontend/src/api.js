@@ -1,4 +1,4 @@
-const BASE = 'http://localhost:8080/api'
+const BASE = 'http://localhost:8081/api'
 
 export async function api(url, method = 'GET', body) {
   let res
@@ -9,7 +9,7 @@ export async function api(url, method = 'GET', body) {
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new Error('Backend inaccessible : lancez Spring Boot sur le port 8080')
+    throw new Error('Backend inaccessible : lancez Spring Boot sur le port 8081')
   }
   const text = await res.text()
   const data = text ? JSON.parse(text) : null

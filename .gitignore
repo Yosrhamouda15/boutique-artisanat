@@ -1,0 +1,22 @@
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Java
+*.log
+*.tmp
+*.class
+backend/target/
+backend/.settings/
+backend/.classpath
+backend/.project
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Variables locales
+.env
+.env.*

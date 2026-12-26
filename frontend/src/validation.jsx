@@ -40,6 +40,7 @@ export function useValidation(erreurs) {
   return {
     valide: Object.values(erreurs).every((e) => !e),
     toucher: (nom) => setTouches((t) => ({ ...t, [nom]: true })),
+    toucherTous: () => setTouches(Object.fromEntries(Object.keys(erreurs).map((nom) => [nom, true]))),
     effacer: () => setTouches({}),
     erreur: (nom) => (touches[nom] ? erreurs[nom] || '' : null),
   }

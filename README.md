@@ -44,10 +44,10 @@ La recherche et le tri sont instantanés sur toutes les listes. L'API elle-même
 ### Prérequis
 
 - JDK 17 ou plus récent
-- MySQL démarré sur le port **3307**, utilisateur `root` sans mot de passe
+- XAMPP démarré avec MariaDB/MySQL sur le port **3306**, utilisateur `root` sans mot de passe
 - Node.js 20.19 ou plus récent
 
-La base `artisanat` et ses tables sont créées automatiquement. Si votre MySQL utilise un autre port ou un mot de passe, modifiez `backend/src/main/resources/application.properties`.
+La base `artisanat` et ses tables sont créées automatiquement par Hibernate. Si votre serveur utilise un autre port ou mot de passe, modifiez `backend/src/main/resources/application.properties`.
 
 ### Récupérer le projet
 
@@ -56,7 +56,7 @@ git clone https://github.com/Yosrhamouda15/boutique-artisanat.git
 cd boutique-artisanat
 ```
 
-### Backend (http://localhost:8080)
+### Backend (http://localhost:8081)
 
 ```powershell
 cd backend
@@ -75,7 +75,7 @@ npm run dev
 
 ## Tester avec Postman
 
-URL de base : `http://localhost:8080/api`. Pour les corps, choisir **Body > raw > JSON**. Remplacer les identifiants (`1`) par ceux renvoyés par l'API.
+URL de base : `http://localhost:8081/api`. Pour les corps, choisir **Body > raw > JSON**. Remplacer les identifiants (`1`) par ceux renvoyés par l'API.
 
 ### 1. Créer les données (dans cet ordre)
 

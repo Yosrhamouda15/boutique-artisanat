@@ -27,12 +27,14 @@ public class ProduitService {
     }
 
     public Produit create(Produit p) {
+        verifierReferences(p);
         p.setCategorie(categories.findById(p.getCategorie().getId()));
         p.setArtisan(artisans.findById(p.getArtisan().getId()));
         return repo.save(p);
     }
 
     public Produit update(Long id, Produit data) {
+        verifierReferences(data);
         Produit p = findById(id);
         p.setNom(data.getNom());
         p.setDescription(data.getDescription());
@@ -44,4 +46,13 @@ public class ProduitService {
     }
 
     public void delete(Long id) { repo.delete(findById(id)); }
+
+    private void verifierReferences(Produit p) {
+        if (p.getCategorie() == null || p.getCategorie().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Categorie obligatoire");
+        }
+        if (p.getArtisan() == null || p.getArtisan().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Artisan obligatoire");
+        }
+    }
 }

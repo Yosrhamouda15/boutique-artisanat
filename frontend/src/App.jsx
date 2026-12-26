@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api } from './api'
 import { Shop } from './shop'
-import { nomRole, roleDuMail } from './roles'
 import Boutique from './pages/Boutique'
 import Crud from './pages/Crud'
 import Panier from './pages/Panier'
 import Commandes from './pages/Commandes'
 import Avis from './pages/Avis'
 import Connexion from './pages/Connexion'
+import { nomRole } from './roles'
 
 const crudPages = [
   {
@@ -52,11 +52,11 @@ const crudPages = [
     fields: [
       { name: 'nom', label: 'Nom', regle: 'personne' },
       { name: 'email', label: 'Email', regle: 'compte', unique: true },
-      { name: 'role', label: 'Rôle', deduit: (f) => roleDuMail(f.email), afficher: (r) => nomRole[r] },
+      { name: 'role', label: 'Rôle', choices: ['CLIENT', 'ADMIN', 'LIVREUR', 'ARTISAN'], afficher: (r) => nomRole[r], regle: 'requis' },
       { name: 'motDePasse', label: 'Mot de passe', type: 'password', secret: true, regle: 'motDePasse' },
-      { name: 'telephone', label: 'Téléphone', regle: 'mobile', si: (f) => !['', 'ADMIN'].includes(roleDuMail(f.email)) },
-      { name: 'adresse', label: 'Adresse', regle: 'adresse', si: (f) => roleDuMail(f.email) === 'CLIENT', absent: true },
-      { name: 'ville', label: 'Ville / zone', regle: 'villeObligatoire', si: (f) => ['LIVREUR', 'ARTISAN'].includes(roleDuMail(f.email)) },
+      { name: 'telephone', label: 'Téléphone', regle: 'mobile', si: (f) => !['', 'ADMIN'].includes(f.role) },
+      { name: 'adresse', label: 'Adresse', regle: 'adresse', si: (f) => f.role === 'CLIENT', absent: true },
+      { name: 'ville', label: 'Ville / zone', regle: 'villeObligatoire', si: (f) => ['LIVREUR', 'ARTISAN'].includes(f.role) },
     ],
   },
 ]
@@ -73,10 +73,12 @@ function pagesDuRole(user) {
     ]
   }
   if (user?.role === 'ARTISAN') {
+    const artisanId = user.artisan?.id
+    if (!artisanId) return []
     return [{
       ...page('/produits'), title: 'Mes produits',
-      filtre: (p) => p.artisan.id === user.artisan.id,
-      fixe: { artisan: user.artisan.id },
+      filtre: (p) => p.artisan?.id === artisanId,
+      fixe: { artisan: artisanId },
     }]
   }
   return []
@@ -91,9 +93,10 @@ function lireUser() {
 
 export default function App() {
   const [user, setUser] = useState(lireUser)
+  const [menuOuvert, setMenuOuvert] = useState(false)
   const pages = pagesDuRole(user)
   const avis = user && user.role !== 'LIVREUR'
-  const clientId = user?.role === 'CLIENT' ? user.client.id : ''
+  const clientId = user?.role === 'CLIENT' ? (user.client?.id ?? '') : ''
   const [nb, setNb] = useState(0)
   const [toast, setToast] = useState(null)
   const { pathname, key: visite } = useLocation()
@@ -109,6 +112,7 @@ export default function App() {
 
   const connecter = useCallback((u) => {
     setUser(u)
+    setMenuOuvert(false)
     try {
       if (u) localStorage.setItem('compte', JSON.stringify(u))
       else localStorage.removeItem('compte')
@@ -117,29 +121,59 @@ export default function App() {
 
   // recharge le compteur du panier à chaque changement de page
   useEffect(() => { refreshCart() }, [refreshCart, pathname])
+  useEffect(() => { setMenuOuvert(false) }, [pathname])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 3000)
     return () => clearTimeout(t)
   }, [toast])
 
+  const lienMenu = (to, titre, icone, fin = false) => (
+    <NavLink key={to} to={to} end={fin} className="nav-lien">
+      <span className="nav-icone" aria-hidden="true">{icone}</span>
+      <span>{titre}</span>
+    </NavLink>
+  )
+
   return (
     <Shop.Provider value={{ user, clientId, connecter, notify, refreshCart }}>
-      <nav>
-        <NavLink to="/" className="logo">✦ Maison&nbsp;<em>de l’Artisan</em></NavLink>
-        <NavLink to="/" end>Boutique</NavLink>
-        {pages.map((p) => <NavLink key={p.path} to={p.path}>{p.title}</NavLink>)}
-        {user && <NavLink to="/commandes">{menuCommandes[user.role]}</NavLink>}
-        {avis && <NavLink to="/avis">Avis</NavLink>}
-        <span className="compte">
-          {user ? (
-            <>
-              {user.nom} <small>{user.role}</small>
-              <button onClick={() => connecter(null)}>Déconnexion</button>
-            </>
-          ) : <NavLink to="/connexion">Se connecter</NavLink>}
-        </span>
-        {clientId && <NavLink to="/panier" className="panier">Panier <b key={nb}>{nb}</b></NavLink>}
+      <nav className="barre-navigation">
+        <div className="navigation-haut">
+          <NavLink to="/" className="logo" end>
+            <span className="logo-marque">✦</span>
+            <span className="logo-texte"><strong>Maison</strong><em>de l’Artisan</em></span>
+          </NavLink>
+
+          <button type="button" className="bouton-menu" aria-expanded={menuOuvert}
+            aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenuOuvert(!menuOuvert)}>
+            <span /><span /><span />
+          </button>
+
+          <div className={menuOuvert ? 'menu-navigation ouvert' : 'menu-navigation'}>
+            <div className="navigation-liens">
+              {lienMenu('/', 'Boutique', '◈', true)}
+              {pages.map((p) => lienMenu(p.path, p.title, p.title === 'Articles' ? '▦' : p.title === 'Clients' ? '♙' : p.title === 'Catégories' ? '⌂' : p.title === 'Artisans' ? '◆' : '◎'))}
+              {user && lienMenu('/commandes', menuCommandes[user.role], '▤')}
+              {avis && lienMenu('/avis', 'Avis', '☆')}
+              {clientId && lienMenu('/panier', 'Panier', '◫')}
+            </div>
+
+            {user ? (
+              <div className="profil-utilisateur">
+                <span className="avatar">{user.nom?.charAt(0)?.toUpperCase() || 'U'}</span>
+                <div className="profil-texte">
+                  <strong>{user.nom}</strong>
+                  <small>{user.role}</small>
+                </div>
+                <button type="button" className="deconnexion" onClick={() => connecter(null)} title="Se déconnecter">
+                  <span aria-hidden="true">↪</span><span>Déconnexion</span>
+                </button>
+              </div>
+            ) : (
+              <NavLink to="/connexion" className="connexion-nav"><span>→</span> Se connecter</NavLink>
+            )}
+          </div>
+        </div>
       </nav>
       <main key={pathname}>
         <Routes>

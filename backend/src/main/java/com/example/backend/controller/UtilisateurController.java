@@ -33,6 +33,11 @@ public class UtilisateurController {
         if (role != Role.CLIENT && !codeEquipe.equals(d.code())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Code d'equipe incorrect");
         }
+        if (!email.endsWith("@gmail.com") && !email.endsWith("@admin.com")
+            && !email.endsWith("@boutique.tn") && !email.endsWith("@artisan.tn")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Email invalide : utilisez @gmail.com, @admin.com, @boutique.tn ou @artisan.tn");
+        }
         return service.create(d, role);
     }
 

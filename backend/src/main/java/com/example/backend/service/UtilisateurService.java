@@ -62,17 +62,14 @@ public class UtilisateurService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email deja utilise");
         });
         Role role = d.role() != null ? d.role() : u.getRole();
-        // les anciens comptes restent modifiables tant que l'email et le role ne changent pas
-        if (role != u.getRole() || !d.email().equalsIgnoreCase(u.getEmail())) {
-            verifierRole(d, role);
-        }
+        verifierRole(d, role);
         u.setNom(d.nom());
         u.setEmail(d.email());
         u.setTelephone(d.telephone());
         u.setVille(d.ville());
-        if (d.role() != null) {
-            u.setRole(d.role());
-        }
+        u.setRole(role);
+        if (role != Role.CLIENT) u.setClient(null);
+        if (role != Role.ARTISAN) u.setArtisan(null);
         lierFiche(u, d);
         if (d.motDePasse() != null && !d.motDePasse().isBlank()) {
             verifierMotDePasse(d.motDePasse());
@@ -151,12 +148,15 @@ public class UtilisateurService {
         if ((role == Role.LIVREUR || role == Role.ARTISAN) && (d.ville() == null || d.ville().isBlank())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ville obligatoire");
         }
+        if (role == Role.CLIENT && (d.adresse() == null || d.adresse().trim().length() < 3)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Adresse obligatoire pour un client");
+        }
     }
 
     private void verifierMotDePasse(String mdp) {
-        if (mdp == null || mdp.length() < 6) {
+        if (mdp == null || mdp.length() < 6 || !mdp.matches(".*[A-Za-z].*") || !mdp.matches(".*\\d.*")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                "Mot de passe : 6 caracteres minimum");
+                "Mot de passe : 6 caracteres minimum, avec une lettre et un chiffre");
         }
     }
 }
