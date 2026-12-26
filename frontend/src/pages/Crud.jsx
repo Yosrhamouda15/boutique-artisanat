@@ -113,7 +113,27 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
           <p key={f.name} className="ok">{f.label} : <b>{f.afficher(f.deduit(form)) || 'selon l’email'}</b></p>
         ) : (
           <Champ key={f.name} label={f.label} erreur={controle.erreur(f.name)}>
-            {f.choices || f.ref ? (
+            {f.champFichier ? (
+              <div className="champ-image-article">
+                {form[f.name] && <img src={form[f.name]} alt="Aperçu de l’article" />}
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  if (!file.type.startsWith('image/')) {
+                    setError('Veuillez sélectionner une image valide.')
+                    return
+                  }
+                  if (file.size > 2 * 1024 * 1024) {
+                    setError('La taille de l’image ne doit pas dépasser 2 Mo.')
+                    return
+                  }
+                  setError('')
+                  const reader = new FileReader()
+                  reader.onload = () => { saisir(f.name, String(reader.result)); controle.toucher(f.name) }
+                  reader.readAsDataURL(file)
+                }} />
+              </div>
+            ) : f.choices || f.ref ? (
               <select value={form[f.name] ?? ''} onBlur={() => controle.toucher(f.name)}
                 onChange={(e) => saisir(f.name, e.target.value)}>
                 <option value="">Choisir…</option>

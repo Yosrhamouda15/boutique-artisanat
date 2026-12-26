@@ -23,6 +23,9 @@ public class Produit {
     @NotNull @ManyToOne
     private Artisan artisan;
 
+    @Column(columnDefinition = "TEXT")
+    private String imageUrl;
+
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
@@ -36,4 +39,6 @@ public class Produit {
     public void setCategorie(Categorie categorie) { this.categorie = categorie; }
     public Artisan getArtisan() { return artisan; }
     public void setArtisan(Artisan artisan) { this.artisan = artisan; }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }

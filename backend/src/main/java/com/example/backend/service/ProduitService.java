@@ -40,6 +40,7 @@ public class ProduitService {
         p.setDescription(data.getDescription());
         p.setPrix(data.getPrix());
         p.setStock(data.getStock());
+        p.setImageUrl(data.getImageUrl());
         p.setCategorie(categories.findById(data.getCategorie().getId()));
         p.setArtisan(artisans.findById(data.getArtisan().getId()));
         return repo.save(p);

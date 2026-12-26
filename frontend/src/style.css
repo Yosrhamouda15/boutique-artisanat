@@ -1,4 +1,4 @@
-:root { --bleu: #0a66b7; --rouge: #f04452; --creme: #ffffff; --fond: #f5f9fd; --encre: #0d2238; }
+:root { --bleu: #215f76; --rouge: #bd5b45; --creme: #fffaf2; --fond: #f7f2e8; --encre: #18343a; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; color: var(--encre); background: var(--fond) radial-gradient(#cfe0f2 1px, transparent 1px) 0 0 / 22px 22px; }
 h1, h2, h3, .logo { font-family: Georgia, 'Times New Roman', serif; }
@@ -554,3 +554,76 @@ main { max-width: 1400px; }
 }
 .actions-table .action-modifier:hover { background: var(--bleu); color: #fff; }
 .crud-formulaire input::placeholder { color: #9aa8b5; font-size: 12px; }
+/* Galerie artisanale avec couleurs tunisiennes */
+:root {
+  --bleu: #215f76;
+  --rouge: #bd5b45;
+  --creme: #fffaf2;
+  --fond: #f7f2e8;
+  --encre: #18343a;
+}
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(194, 154, 90, .12), transparent 24%),
+    radial-gradient(circle at 88% 28%, rgba(33, 95, 118, .08), transparent 20%),
+    linear-gradient(135deg, #fbf7ee, #f3ede1);
+}
+.hero {
+  border: 1px solid #e2d3b8;
+  background:
+    linear-gradient(120deg, rgba(255,250,242,.96), rgba(242,232,211,.94)),
+    radial-gradient(circle at 80% 20%, #d9bd84 0 2px, transparent 3px);
+  box-shadow: 0 18px 50px rgba(78, 66, 43, .12);
+}
+.hero em { color: #bd5b45; }
+.hero .surtitre { color: #a6753e; }
+.logo-marque { background: linear-gradient(145deg, #215f76, #c79552); }
+nav.barre-navigation { background: rgba(255, 250, 242, .96); }
+nav.barre-navigation .nav-lien.active { background: #edf3f1; color: #215f76; box-shadow: inset 0 -3px 0 #c79552; }
+.nav-icone { color: #bd5b45; }
+.filtres, .outils { background: rgba(255, 255, 255, .72); border: 1px solid #eadfc9; border-radius: 16px; padding: 12px; }
+.puce { border-color: #dacda9; color: #41575a; }
+.puce.actif { background: #215f76; border-color: #215f76; }
+.grille { gap: 28px; }
+.carte {
+  border: 1px solid rgba(207, 188, 147, .68);
+  border-radius: 22px 22px 14px 14px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 12px 35px rgba(86, 71, 47, .12);
+}
+.carte::before { content: ''; height: 7px; background: linear-gradient(90deg, #215f76 0 33%, #c79552 33% 66%, #bd5b45 66%); }
+.visuel { height: 230px; overflow: hidden; border-radius: 15px 15px 0 0; background: #eae1cf; }
+.objet-photo { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .45s ease; }
+.carte:hover .objet-photo { transform: scale(1.055); }
+.badge { left: 14px; bottom: 14px; border: 1px solid #e7d8bd; background: rgba(255, 250, 242, .94); color: #6b5540; font-weight: 800; }
+.corps h3 { color: #18343a; }
+.artisan { color: #a45d47; }
+.pied strong { color: #215f76; }
+.etiquette { color: #215f76; border: 1px solid rgba(199, 149, 82, .30); }
+.frise { background: linear-gradient(90deg, #215f76, #2f7a78 50%, #bd5b45); }
+.champ-image-article {
+  width: 220px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px dashed #c9b98f;
+  border-radius: 14px;
+  background: #fffaf2;
+}
+.champ-image-article img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #ded1b5;
+}
+.champ-image-article input { width: 100%; padding: 7px; border: 0; background: transparent; }
+
+@media (max-width: 700px) {
+  .visuel { height: 210px; }
+  .grille { gap: 18px; }
+  .champ-image-article { width: 100%; }
+}

@@ -20,6 +20,7 @@ const crudPages = [
       { name: 'stock', label: 'Stock', type: 'number', regle: 'stock' },
       { name: 'categorie', label: 'Catégorie', ref: '/categories', regle: 'requis' },
       { name: 'artisan', label: 'Artisan', ref: '/artisans', regle: 'requis' },
+      { name: 'imageUrl', label: 'Image de l’article', champFichier: true, absent: true, regle: 'court' },
     ],
   },
   {
