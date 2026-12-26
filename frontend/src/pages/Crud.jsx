@@ -149,7 +149,7 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
             )}
           </Champ>
         ))}
-        <button disabled={!editId && !controle.valide}>{editId ? 'Modifier' : 'Ajouter'}</button>
+        <button>{editId ? 'Modifier' : 'Ajouter'}</button>
         {editId && <button type="button" onClick={reset}>Annuler</button>}
       </form>}
       <Tableau
