@@ -33,6 +33,7 @@ public class ClientService {
         c.setNom(data.getNom());
         c.setEmail(data.getEmail());
         c.setAdresse(data.getAdresse());
+        c.setTelephone(data.getTelephone());
         return repo.save(c);
     }
 

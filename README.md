@@ -17,6 +17,28 @@ Projet JEE. Une coopérative d'artisans vend ses produits en ligne : les clients
 5. Livraisons
 6. Avis clients
 
+## Comptes et rôles
+
+| Rôle | Droits dans l'interface |
+|---|---|
+| Admin | Consulte les commandes, les articles et les clients ; gère catégories, artisans et utilisateurs ; modère les avis |
+| Artisan | Gère ses produits et son stock ; consulte ses ventes et ses avis |
+| Client | Panier, commandes (annulation tant que rien n'est expédié), suivi et avis |
+| Livreur | Crée et fait avancer les livraisons |
+
+Comptes de démonstration : `admin@admin.com` / `admin123` et `livreur@boutique.tn` / `livreur123`. Le rôle dépend du domaine de l'email : client `@gmail.com`, admin `@admin.com`, livreur `@boutique.tn`, artisan `@artisan.tn`. Un client s'inscrit avec nom, email, téléphone et adresse. Les comptes admin, livreur et artisan demandent en plus le code d'équipe `EQUIPE2026` à l'inscription ; l'admin peut aussi les créer dans **Utilisateurs** ; pour un artisan existant, donnez d'abord à sa fiche l'email `@artisan.tn`.
+
+La recherche et le tri sont instantanés sur toutes les listes. L'API elle-même n'est pas protégée (pas de jeton), pour rester testable avec Postman.
+
+| Méthode | URL | Body |
+|---|---|---|
+| POST | `/auth/inscription` | `{"nom":"Mona","email":"mona@gmail.com","motDePasse":"secret123","telephone":"22000000","adresse":"Tunis"}` |
+| POST | `/auth/connexion` | `{"email":"admin@admin.com","motDePasse":"admin123"}` |
+| GET | `/utilisateurs`, `/utilisateurs/{id}` | |
+| POST | `/utilisateurs` | `{"nom":"Chef","email":"chef@admin.com","motDePasse":"secret123","role":"ADMIN"}` |
+| PUT | `/utilisateurs/{id}` | `{"nom":"Chef 2","email":"chef@admin.com","role":"ADMIN"}` |
+| DELETE | `/utilisateurs/{id}` | |
+
 ## Lancement
 
 ### Prérequis

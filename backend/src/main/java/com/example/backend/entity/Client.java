@@ -12,6 +12,7 @@ public class Client {
     @NotBlank @Email
     private String email;
     private String adresse;
+    private String telephone;
 
     public Long getId() { return id; }
     public String getNom() { return nom; }
@@ -20,4 +21,6 @@ public class Client {
     public void setEmail(String email) { this.email = email; }
     public String getAdresse() { return adresse; }
     public void setAdresse(String adresse) { this.adresse = adresse; }
+    public String getTelephone() { return telephone; }
+    public void setTelephone(String telephone) { this.telephone = telephone; }
 }

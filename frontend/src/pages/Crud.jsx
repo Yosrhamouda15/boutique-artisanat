@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useData } from '../useData'
+import Tableau from '../Tableau'
+import { Champ, dejaPris, regles, useValidation } from '../validation'
 
 // page CRUD commune aux produits, catégories, artisans et clients
-export default function Crud({ title, url, fields }) {
+export default function Crud({ title, url, fields, lecture = false, filtre, fixe = {} }) {
   const [error, setError] = useState('')
   const [items, reload] = useData(url, setError)
   const [form, setForm] = useState({})
@@ -17,15 +19,28 @@ export default function Crud({ title, url, fields }) {
         .catch((e) => setError(e.message)))
   }, [fields])
 
-  const reset = () => { setForm({}); setEditId(null) }
+  const erreurs = {}
+  // champs du formulaire : certains ne concernent que certains rôles
+  const saisis = fields.filter((f) => !(f.name in fixe) && (!f.si || f.si(form)))
+  saisis.filter((f) => !f.deduit).forEach((f) => {
+    const v = form[f.name]
+    // en modification, un mot de passe vide conserve l'ancien
+    let message = f.secret && editId && !v ? '' : regles[f.regle](v)
+    if (!message && f.unique && dejaPris(items, f.name, v, editId)) message = 'Existe déjà'
+    erreurs[f.name] = message
+  })
+  const controle = useValidation(erreurs)
+  const saisir = (nom, valeur) => { setForm({ ...form, [nom]: valeur }); controle.toucher(nom) }
+  const reset = () => { setForm({}); setEditId(null); controle.effacer() }
 
   async function save(e) {
     e.preventDefault()
+    if (!controle.valide) return
     const body = {}
     fields.forEach((f) => {
-      const v = form[f.name]
+      const v = f.deduit ? f.deduit(form) : fixe[f.name] ?? form[f.name]
       if (f.ref) body[f.name] = { id: Number(v) }
-      else if (f.type === 'number') body[f.name] = Number(v)
+      else if (f.type === 'number') body[f.name] = Number(String(v).replace(',', '.'))
       else body[f.name] = v ?? ''
     })
     try {
@@ -48,6 +63,7 @@ export default function Crud({ title, url, fields }) {
   function edit(item) {
     const values = {}
     fields.forEach((f) => { values[f.name] = f.ref ? item[f.name]?.id : item[f.name] ?? '' })
+    controle.effacer()
     setForm(values)
     setEditId(item.id)
   }
@@ -56,42 +72,42 @@ export default function Crud({ title, url, fields }) {
     <>
       <h1>{title}</h1>
       {error && <p className="error">{error}</p>}
-      <form onSubmit={save}>
-        {fields.map((f) => (
-          <label key={f.name}>
-            {f.label}
-            {f.ref ? (
-              <select required value={form[f.name] ?? ''}
-                onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}>
+      {!lecture && <form onSubmit={save} noValidate>
+        {saisis.map((f) => f.deduit ? (
+          <p key={f.name} className="ok">{f.label} : <b>{f.afficher(f.deduit(form)) || 'selon l’email'}</b></p>
+        ) : (
+          <Champ key={f.name} label={f.label} erreur={controle.erreur(f.name)}>
+            {f.choices || f.ref ? (
+              <select value={form[f.name] ?? ''} onBlur={() => controle.toucher(f.name)}
+                onChange={(e) => saisir(f.name, e.target.value)}>
                 <option value="">Choisir…</option>
-                {(options[f.name] || []).map((o) => <option key={o.id} value={o.id}>{o.nom}</option>)}
+                {f.choices
+                  ? f.choices.map((c) => <option key={c}>{c}</option>)
+                  : (options[f.name] || []).map((o) => <option key={o.id} value={o.id}>{o.nom}</option>)}
               </select>
             ) : (
-              <input type={f.type || 'text'} required={f.required} value={form[f.name] ?? ''}
-                min={f.type === 'number' ? 0 : undefined} step={f.name === 'prix' ? '0.01' : undefined}
-                onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
+              <input type={f.secret ? 'password' : 'text'} inputMode={f.type === 'number' ? 'decimal' : undefined}
+                value={form[f.name] ?? ''} onBlur={() => controle.toucher(f.name)}
+                onChange={(e) => saisir(f.name, e.target.value)} />
             )}
-          </label>
+          </Champ>
         ))}
-        <button>{editId ? 'Modifier' : 'Ajouter'}</button>
+        <button disabled={!controle.valide}>{editId ? 'Modifier' : 'Ajouter'}</button>
         {editId && <button type="button" onClick={reset}>Annuler</button>}
-      </form>
-      <table>
-        <thead>
-          <tr>{fields.map((f) => <th key={f.name}>{f.label}</th>)}<th>Actions</th></tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              {fields.map((f) => <td key={f.name}>{f.ref ? item[f.name]?.nom : item[f.name]}</td>)}
-              <td>
-                <button onClick={() => edit(item)}>Modifier</button>
-                <button onClick={() => remove(item.id)}>Supprimer</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      </form>}
+      <Tableau
+        lignes={filtre ? items.filter(filtre) : items}
+        colonnes={fields.filter((f) => !f.secret && !f.absent).map((f) => ({
+          titre: f.label,
+          valeur: (x) => (f.ref ? x[f.name]?.nom : f.afficher ? f.afficher(x[f.name]) : x[f.name]),
+        }))}
+        actions={lecture ? null : (item) => (
+          <>
+            <button onClick={() => edit(item)}>Modifier</button>
+            <button onClick={() => remove(item.id)}>Supprimer</button>
+          </>
+        )}
+      />
     </>
   )
 }

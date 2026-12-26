@@ -1,18 +1,26 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { useData } from '../useData'
+import Tableau from '../Tableau'
+import { useShop } from '../shop'
+import { Champ, regles, useValidation } from '../validation'
 
-const vide = { clientId: '', produitId: '', note: 5, commentaire: '' }
+const vide = { produitId: '', note: 5, commentaire: '' }
 
 export default function Avis() {
   const [error, setError] = useState('')
   const [avis, reload] = useData('/avis', setError)
-  const [clients] = useData('/clients', setError)
+  const { user, clientId } = useShop()
+  const admin = user.role === 'ADMIN'
   const [produits] = useData('/produits', setError)
   const [form, setForm] = useState(vide)
   const [editId, setEditId] = useState(null)
-  const champ = (name) => ({ value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) })
-  const reset = () => { setForm(vide); setEditId(null) }
+  const controle = useValidation({
+    produit: form.produitId ? (!editId && avis.some((a) => a.client.id === clientId && a.produit.id === Number(form.produitId))
+      ? 'Vous avez déjà noté ce produit' : '') : 'Choisissez un produit',
+    commentaire: regles.court(form.commentaire),
+  })
+  const reset = () => { setForm(vide); setEditId(null); controle.effacer() }
 
   async function run(action) {
     try {
@@ -25,8 +33,9 @@ export default function Avis() {
 
   function save(e) {
     e.preventDefault()
+    if (!controle.valide) return
     const body = {
-      client: { id: Number(form.clientId) },
+      client: { id: editId ? form.auteur : clientId },
       produit: { id: Number(form.produitId) },
       note: Number(form.note),
       commentaire: form.commentaire,
@@ -35,7 +44,7 @@ export default function Avis() {
   }
 
   function edit(a) {
-    setForm({ clientId: a.client.id, produitId: a.produit.id, note: a.note, commentaire: a.commentaire || '' })
+    setForm({ auteur: a.client.id, produitId: a.produit.id, note: a.note, commentaire: a.commentaire || '' })
     setEditId(a.id)
   }
 
@@ -43,19 +52,14 @@ export default function Avis() {
     <>
       <h1>Avis clients</h1>
       {error && <p className="error">{error}</p>}
-      <form onSubmit={save}>
-        <label>Client
-          <select required disabled={!!editId} {...champ('clientId')}>
-            <option value="">Choisir…</option>
-            {clients.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
-          </select>
-        </label>
-        <label>Produit
-          <select required disabled={!!editId} {...champ('produitId')}>
+      {user.role === 'CLIENT' && <form onSubmit={save} noValidate>
+        <Champ label="Produit" erreur={controle.erreur('produit')}>
+          <select disabled={!!editId} value={form.produitId} onBlur={() => controle.toucher('produit')}
+            onChange={(e) => { setForm({ ...form, produitId: e.target.value }); controle.toucher('produit') }}>
             <option value="">Choisir…</option>
             {produits.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
           </select>
-        </label>
+        </Champ>
         <label>Note
           <span className="choix">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -64,25 +68,30 @@ export default function Avis() {
             ))}
           </span>
         </label>
-        <label>Commentaire<input {...champ('commentaire')} /></label>
-        <button>{editId ? 'Modifier' : 'Publier'}</button>
+        <Champ label={`Commentaire (${form.commentaire.length}/255)`} erreur={controle.erreur('commentaire')}>
+          <input value={form.commentaire}
+            onChange={(e) => { setForm({ ...form, commentaire: e.target.value }); controle.toucher('commentaire') }} />
+        </Champ>
+        <button disabled={!controle.valide}>{editId ? 'Modifier' : 'Publier'}</button>
         {editId && <button type="button" onClick={reset}>Annuler</button>}
-      </form>
-      <table>
-        <thead><tr><th>Client</th><th>Produit</th><th>Note</th><th>Commentaire</th><th>Actions</th></tr></thead>
-        <tbody>
-          {avis.map((a) => (
-            <tr key={a.id}>
-              <td>{a.client.nom}</td><td>{a.produit.nom}</td><td className="etoiles">{'★'.repeat(a.note)}{'☆'.repeat(5 - a.note)}</td><td>{a.commentaire}</td>
-              <td>
-                <button onClick={() => edit(a)}>Modifier</button>
-                <button onClick={() => window.confirm('Supprimer cet avis ?') &&
-                  run(() => api(`/avis/${a.id}`, 'DELETE'))}>Supprimer</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      </form>}
+      <Tableau
+        lignes={user.role === 'ARTISAN' ? avis.filter((a) => a.produit.artisan.id === user.artisan.id) : avis}
+        colonnes={[
+          { titre: 'Client', valeur: (a) => a.client.nom },
+          { titre: 'Produit', valeur: (a) => a.produit.nom },
+          { titre: 'Note', valeur: (a) => a.note,
+            affiche: (a) => <span className="etoiles">{'★'.repeat(a.note)}{'☆'.repeat(5 - a.note)}</span> },
+          { titre: 'Commentaire', valeur: (a) => a.commentaire },
+        ]}
+        actions={user.role === 'ARTISAN' ? null : (a) => (
+          <>
+            {a.client.id === clientId && <button onClick={() => edit(a)}>Modifier</button>}
+            {(admin || a.client.id === clientId) && <button onClick={() => window.confirm('Supprimer cet avis ?') &&
+              run(() => api(`/avis/${a.id}`, 'DELETE'))}>Supprimer</button>}
+          </>
+        )}
+      />
     </>
   )
 }

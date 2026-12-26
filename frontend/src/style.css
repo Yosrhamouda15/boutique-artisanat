@@ -104,3 +104,29 @@ section { background: #fff; border-left: 6px solid var(--rouge); border-radius: 
 @keyframes pop { 50% { transform: scale(1.5); } }
 @media (max-width: 700px) { .hero { padding: 24px 20px 40px; } .scene, .porte { width: 250px; } .e1 { left: -18px; } .e2, .e3 { right: -16px; } table { display: block; overflow-x: auto; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.compte { display: flex; gap: 8px; align-items: center; margin-left: auto; color: #fff; }
+.compte small { padding: 2px 8px; border-radius: 20px; background: #fff; color: var(--bleu); }
+.compte button { padding: 4px 12px; background: var(--rouge); }
+button.lien { background: none; color: var(--bleu); text-decoration: underline; }
+.outils { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.outils input { flex: 1; min-width: 220px; }
+button.entete { margin: 0; padding: 0; background: none; color: inherit; font-weight: 700; }
+form { align-items: flex-start; }
+form > button { margin-top: 20px; }
+.champ .message { min-height: 18px; max-width: 240px; font-size: 12px; }
+.champ.faux input, .champ.faux select { border-color: var(--rouge); background: #fdecee; }
+.champ.faux .message { color: #b4202d; }
+.champ.juste input, .champ.juste select { border-color: var(--bleu); }
+.champ.juste .message { color: var(--bleu); }
+.acces { max-width: 440px; margin: 24px auto; overflow: hidden; background: #fff; border-radius: 16px; border-top: 8px solid var(--bleu); box-shadow: 0 8px 26px rgba(10, 60, 110, .14); }
+.acces-panneau { padding: 24px 32px 28px; text-align: center; }
+.acces-panneau h1 { margin: 6px 0 18px; font-size: 30px; }
+.acces form { flex-direction: column; align-items: stretch; text-align: left; box-shadow: none; padding: 16px 0 0; margin: 0 0 10px; }
+.acces .champ { margin: 0; }
+.acces .champ .message { max-width: none; }
+.voir { flex-direction: row; align-items: center; gap: 8px; }
+button.entrer { margin: 6px 0 0; padding: 12px; background: var(--rouge); font-size: 17px; }
+button.rouge { background: var(--rouge); }
+.onglets { display: flex; margin-bottom: 8px; border-bottom: 2px solid #dfeaf6; }
+button.onglet { flex: 1; margin: 0; background: none; color: var(--encre); border-radius: 0; border-bottom: 4px solid transparent; }
+button.onglet.actif { color: var(--bleu); font-weight: 700; border-color: var(--rouge); }

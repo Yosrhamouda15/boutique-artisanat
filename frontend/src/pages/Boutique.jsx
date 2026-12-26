@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useData } from '../useData'
 import { useShop } from '../shop'
@@ -14,7 +15,8 @@ const regions = [
 ]
 
 export default function Boutique() {
-  const { clientId, notify, refreshCart } = useShop()
+  const { user, clientId, notify, refreshCart } = useShop()
+  const navigate = useNavigate()
   const [error, setError] = useState('')
   const [produits] = useData('/produits', setError)
   const [avis] = useData('/avis', setError)
@@ -35,7 +37,10 @@ export default function Boutique() {
   }
 
   async function ajouter(p) {
-    if (!clientId) return notify('Choisissez d’abord un client en haut de la page', true)
+    if (!clientId) {
+      notify('Connectez-vous pour ajouter au panier', true)
+      return navigate('/connexion')
+    }
     try {
       await api(`/clients/${clientId}/panier`, 'POST', { produit: { id: p.id }, quantite: 1 })
       notify(`${p.nom} ajouté au panier`)
@@ -110,7 +115,7 @@ export default function Boutique() {
               </p>
               <div className="pied">
                 <strong>{Number(p.prix).toFixed(2)} DT</strong>
-                <button disabled={p.stock === 0} onClick={() => ajouter(p)}>{p.stock ? 'Ajouter au panier' : 'Épuisé'}</button>
+                {(!user || user.role === 'CLIENT') && <button disabled={p.stock === 0} onClick={() => ajouter(p)}>{p.stock ? 'Ajouter au panier' : 'Épuisé'}</button>}
               </div>
               {p.stock > 0 && p.stock <= 3 && <small>Plus que {p.stock} en stock</small>}
             </div>
