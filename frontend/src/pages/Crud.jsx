@@ -51,11 +51,6 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
 
   async function save(e) {
     e.preventDefault()
-    if (!controle.valide) {
-      controle.toucherTous()
-      setError('Veuillez corriger les champs indiqués en rouge.')
-      return
-    }
     const body = {}
     fields.forEach((f) => {
       const v = f.deduit ? f.deduit(form) : fixe[f.name] ?? form[f.name]
