@@ -71,8 +71,8 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
     }
   }
 
-  async function remove(id) {
-    if (!window.confirm('Supprimer cet élément ?')) return
+  async function remove(id, nom) {
+    if (!window.confirm(`Supprimer « ${nom || 'cet élément'} » (n°${id}) ?`)) return
     try {
       await api(`${url}/${id}`, 'DELETE')
       setError('')
@@ -163,7 +163,7 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
         actions={lecture ? null : (item) => (
           <>
             <button className="action-modifier" onClick={() => edit(item)}>Modifier</button>
-            <button onClick={() => remove(item.id)}>Supprimer</button>
+            <button onClick={() => remove(item.id, item.nom)}>Supprimer</button>
           </>
         )}
       />
