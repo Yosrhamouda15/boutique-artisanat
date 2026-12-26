@@ -69,7 +69,7 @@ const Poisson = () => (
 // illustration choisie d'après le nom du produit ou de sa catégorie
 export function Objet({ produit }) {
   if (produit.imageUrl) {
-    return <img className="objet objet-photo" src={produit.imageUrl} alt={produit.nom} />
+    return <img key={`${produit.id}-${produit.imageUrl?.length}`} className="objet objet-photo" src={produit.imageUrl} alt={produit.nom} />
   }
   const texte = `${produit.categorie.nom} ${produit.nom}`.toLowerCase()
   const [Dessin, fond] =

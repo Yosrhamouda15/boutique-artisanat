@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useData } from '../useData'
 import { useShop } from '../shop'
@@ -17,13 +17,18 @@ const regions = [
 export default function Boutique() {
   const { user, clientId, notify, refreshCart } = useShop()
   const navigate = useNavigate()
+  const location = useLocation()
   const [error, setError] = useState('')
-  const [produits] = useData('/produits', setError)
+  const [produits, reloadProduits] = useData('/produits', setError)
   const [avis] = useData('/avis', setError)
   const [recherche, setRecherche] = useState('')
   const [categorie, setCategorie] = useState('Tout')
   const [tri, setTri] = useState('nom')
   const [region, setRegion] = useState(0)
+
+  useEffect(() => {
+    reloadProduits()
+  }, [location.pathname, reloadProduits])
 
   const categories = ['Tout', ...new Set(produits.map((p) => p.categorie.nom))]
   const visibles = produits

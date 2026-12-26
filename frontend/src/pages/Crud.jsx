@@ -83,6 +83,7 @@ export default function Crud({ title, url, fields, lecture = false, filtre, fixe
       if (f.ref) values[f.name] = item[f.name]?.id ?? ''
       else if (f.name === 'adresse' && item.client) values[f.name] = item.client.adresse ?? ''
       else if (f.name === 'telephone' && item.client && item.telephone == null) values[f.name] = item.client.telephone ?? ''
+      else if (f.name === 'imageUrl') values[f.name] = item.imageUrl ?? ''
       else values[f.name] = item[f.name] ?? ''
     })
     if (url === '/utilisateurs' && values.role && values.email) {
